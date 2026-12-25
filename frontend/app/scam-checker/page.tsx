@@ -8,15 +8,16 @@ import SafetyNotice from '@/components/SafetyNotice';
 import ScamScoreCard from '@/components/ScamScoreCard';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { ShieldAlert, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 import { saveRecentScam } from '@/lib/recent-results';
 import SaveResultsPrompt from '@/components/SaveResultsPrompt';
+import { StatusPanel } from '@/components/ui/status-panel';
 
 const EXAMPLE_CHIPS = [
   { label: 'Craigslist ad', text: 'Spacious 2BR near downtown, $750/mo all utilities included. Owner traveling abroad. Send $1,500 deposit via Zelle to hold unit. No showings until deposit received.' },
   { label: 'Facebook Marketplace', text: 'Cozy studio apartment available immediately. $650/mo. Landlord moving overseas for work. Contact via WhatsApp only. No credit check required. First come first served.' },
-  { label: 'Legitimate listing', text: 'Modern 1BR apartment in Lincoln Park. $1,450/mo + utilities. Managed by XYZ Properties. Schedule a showing at our office. Background check and 1-month deposit required.' },
+  { label: 'Listing to review', text: 'Modern 1BR apartment in Lincoln Park. $1,450/mo + utilities. Managed by XYZ Properties. Schedule a showing at our office. Background check and 1-month deposit required.' },
 ];
 
 export default function ScamCheckerPage() {
@@ -56,25 +57,20 @@ export default function ScamCheckerPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="rp-app space-y-8">
       {/* Page header */}
-      <div className="flex items-start gap-4">
-        <span className="mt-1 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-amber-300">
-          <ShieldAlert size={22} strokeWidth={1.75} />
-        </span>
-        <div>
-          <h1 className="font-sora text-3xl font-bold sm:text-4xl">Scam Detector</h1>
-          <p className="mt-1 text-sm leading-relaxed text-white/55">
-            Paste any rental listing to get a scam risk score, red flags, and hidden fees — before you hand over any money.
+      <div className="rp-page-header">
+          <h1>Check a listing</h1>
+          <p className="mt-1 text-sm leading-relaxed text-brand-muted">
+            Paste listing text to review potential risk signals and fees. This check does not verify the property or the person posting it.
           </p>
-        </div>
       </div>
 
       {/* Input section */}
-      <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-6 space-y-5">
+      <div className="rp-section space-y-5">
         {/* Example chips */}
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/35">Try an example</p>
+          <p className="text-sm font-medium text-brand-muted">Try an example</p>
           <div className="flex flex-wrap gap-2">
             {EXAMPLE_CHIPS.map((chip) => (
               <button
@@ -85,7 +81,7 @@ export default function ScamCheckerPage() {
                   setResult(null);
                   trackEvent('scam_example_chip_clicked', { label: chip.label });
                 }}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/60 transition hover:border-amber-400/30 hover:bg-amber-400/5 hover:text-amber-200"
+                className="min-h-9 rounded-lg border border-brand-line bg-brand-on-brand px-3 py-2 text-xs font-medium text-brand-muted transition-colors hover:border-brand-green hover:text-brand-ink"
               >
                 {chip.label}
               </button>
@@ -94,24 +90,26 @@ export default function ScamCheckerPage() {
         </div>
 
         {/* Textarea */}
+        <label htmlFor="listing-text" className="block text-sm font-semibold">Rental listing text</label>
         <Textarea
+          id="listing-text"
           value={listingText}
           onChange={(e) => setListingText(e.target.value)}
-          placeholder="Paste the listing text here — Craigslist, Facebook Marketplace, Zillow, email, text message, anything..."
+          placeholder="Paste the listing description, messages, or terms here"
           className="min-h-[200px] resize-none"
         />
 
         {/* Footer row */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-white/30">
+          <p className="text-xs text-brand-muted">
             {listingText.trim().length > 0 ? `${listingText.trim().length} characters` : 'Paste text above to get started'}
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex w-full items-center gap-3 sm:w-auto">
             {listingText.trim().length > 0 && (
               <button
                 type="button"
                 onClick={() => { setListingText(''); setResult(null); }}
-                className="text-xs text-white/30 hover:text-white/60 transition"
+                className="shrink-0 text-sm text-brand-muted transition-colors hover:text-brand-ink"
               >
                 Clear
               </button>
@@ -119,7 +117,7 @@ export default function ScamCheckerPage() {
             <Button
               onClick={handleCheck}
               disabled={loading || !listingText.trim()}
-              className="w-full sm:w-auto"
+              className="min-w-0 flex-1 sm:flex-none"
             >
               {loading ? (
                 <>
@@ -134,11 +132,8 @@ export default function ScamCheckerPage() {
         </div>
       </div>
 
-      {error && (
-        <div className="rounded-2xl border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-300">
-          {error}
-        </div>
-      )}
+      {loading && <StatusPanel title="Checking listing text">Reviewing the text you supplied for possible risk signals…</StatusPanel>}
+      {error && <StatusPanel title="Listing check could not finish" tone="error">{error}</StatusPanel>}
 
       {result && (
         <>

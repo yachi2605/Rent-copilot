@@ -5,7 +5,7 @@ from services.logging_service import log_event
 from services.location_service import US_STATES
 from services.rag_service import ask_tenant_rights, get_rights_coverage, select_rights_sources
 from services.rights_registry import RIGHTS_SUPPORTED_STATES
-from services.usage_service import cache_key, enforce_quota, get_cached, optional_user, set_cached
+from services.usage_service import cache_key, get_cached, optional_user, reserve_ai_request, set_cached
 
 router = APIRouter()
 logger = logging.getLogger("rentpilot")
@@ -48,7 +48,8 @@ async def ask_rights(body: RightsQuestionRequest, request: Request):
         )
         return result
 
-    # Common questions repeat on a campus — serve them from cache for free.
+    # Supported questions can call AI; reserve even when a cache hit follows.
+    user_id = reserve_ai_request(request, "rights")
     key = cache_key("rights", body.state, body.question)
     cached = get_cached(key)
     if cached is not None:
@@ -61,8 +62,6 @@ async def ask_rights(body: RightsQuestionRequest, request: Request):
         )
         return cached
 
-    if user_id:
-        enforce_quota(user_id, "rights")
     result = ask_tenant_rights(body.question, body.state, sources)
     set_cached(key, "rights", result)
     log_event(

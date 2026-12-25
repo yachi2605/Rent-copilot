@@ -1,0 +1,40 @@
+{
+  "consistent": {
+    "sources": [
+      {"id": "listing-a", "kind": "listing", "text": "Fictional Chicago apartment. Monthly rent is $1200. Security deposit is $1200. Application fee is $35. Deposit due after an in-person tour."},
+      {"id": "message-a", "kind": "message", "text": "Monthly rent is $1200. Security deposit is $1200. Application fee is $35. Deposit due after an in-person tour."},
+      {"id": "lease-a", "kind": "lease", "text": "Fictional lease excerpt, page 2. Monthly rent is $1200. Security deposit is $1200. Application fee is $35. Deposit due after an in-person tour."}
+    ],
+    "mock_extractions": [
+      {"source_id": "listing-a", "field": "monthly_rent", "value": "$1200", "quote": "Monthly rent is $1200."},
+      {"source_id": "listing-a", "field": "deposit_amount", "value": "$1200", "quote": "Security deposit is $1200."},
+      {"source_id": "listing-a", "field": "application_fee", "value": "$35", "quote": "Application fee is $35."},
+      {"source_id": "listing-a", "field": "deposit_timing", "value": "after_tour", "quote": "Deposit due after an in-person tour."},
+      {"source_id": "message-a", "field": "monthly_rent", "value": "$1200", "quote": "Monthly rent is $1200."},
+      {"source_id": "message-a", "field": "deposit_amount", "value": "$1200", "quote": "Security deposit is $1200."},
+      {"source_id": "message-a", "field": "application_fee", "value": "$35", "quote": "Application fee is $35."},
+      {"source_id": "message-a", "field": "deposit_timing", "value": "after_tour", "quote": "Deposit due after an in-person tour."},
+      {"source_id": "lease-a", "field": "monthly_rent", "value": "$1200", "quote": "Monthly rent is $1200."},
+      {"source_id": "lease-a", "field": "deposit_amount", "value": "$1200", "quote": "Security deposit is $1200."},
+      {"source_id": "lease-a", "field": "application_fee", "value": "$35", "quote": "Application fee is $35."},
+      {"source_id": "lease-a", "field": "deposit_timing", "value": "after_tour", "quote": "Deposit due after an in-person tour."}
+    ]
+  },
+  "conflicting_and_ambiguous": {
+    "sources": [
+      {"id": "listing-b", "kind": "listing", "text": "Fictional Chicago sublet. Monthly rent is $900. Security deposit is $900. Deposit due after an in-person tour. The address has not been independently verified."},
+      {"id": "message-b", "kind": "message", "text": "Monthly rent is $950. Holding deposit amount has not been decided. Deposit due before an in-person tour. I have not confirmed landlord approval."},
+      {"id": "lease-b", "kind": "lease", "text": "Fictional lease excerpt, page 10. Monthly rent is $950. The excerpt does not state a deposit amount or application fee."}
+    ],
+    "mock_extractions": [
+      {"source_id": "listing-b", "field": "monthly_rent", "value": "$900", "quote": "Monthly rent is $900."},
+      {"source_id": "listing-b", "field": "deposit_amount", "value": "$900", "quote": "Security deposit is $900."},
+      {"source_id": "listing-b", "field": "deposit_timing", "value": "after_tour", "quote": "Deposit due after an in-person tour."},
+      {"source_id": "message-b", "field": "monthly_rent", "value": "$950", "quote": "Monthly rent is $950."},
+      {"source_id": "message-b", "field": "deposit_amount", "value": "$200", "quote": "Holding deposit amount has not been decided."},
+      {"source_id": "message-b", "field": "deposit_timing", "value": "before_tour", "quote": "Deposit due before an in-person tour."},
+      {"source_id": "message-b", "field": "scam_verdict", "value": "likely_scam", "quote": "I have not confirmed landlord approval."},
+      {"source_id": "lease-b", "field": "monthly_rent", "value": "$950", "quote": "Monthly rent is $950."}
+    ]
+  }
+}

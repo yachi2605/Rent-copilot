@@ -9,6 +9,8 @@ class LeaseAnalysisResponse(BaseModel):
     negotiation_tips: list[str]
     tenant_friendly_score: int
     extracted_text: str = ""  # returned so frontend never re-uploads for Q&A
+    total_pages: Optional[int] = None
+    processed_pages: list[int] = Field(default_factory=list)
 
 
 class ProactiveQAItem(BaseModel):
@@ -18,7 +20,7 @@ class ProactiveQAItem(BaseModel):
 
 
 class ProactiveQARequest(BaseModel):
-    lease_text: str
+    lease_text: str = Field(max_length=90_000)
 
 
 class ProactiveQAResponse(BaseModel):
@@ -26,14 +28,14 @@ class ProactiveQAResponse(BaseModel):
 
 
 class LeaseAskTextRequest(BaseModel):
-    lease_text: str
-    question: str
+    lease_text: str = Field(max_length=90_000)
+    question: str = Field(max_length=2_000)
 
 
 class NegotiateClauseRequest(BaseModel):
-    clause: str          # clause name, e.g. "Early Termination"
-    clause_text: str     # quoted text from lease
-    explanation: str     # why it's a red flag
+    clause: str = Field(max_length=500)
+    clause_text: str = Field(max_length=10_000)
+    explanation: str = Field(max_length=2_000)
 
 
 class NegotiateClauseResponse(BaseModel):
@@ -47,7 +49,7 @@ class LeaseAskResponse(BaseModel):
 
 
 class ScamCheckRequest(BaseModel):
-    listing_text: str
+    listing_text: str = Field(max_length=12_000)
     user_id: Optional[str] = None
 
 
@@ -83,8 +85,8 @@ class ScamCheckHistoryResponse(BaseModel):
 
 
 class RightsQuestionRequest(BaseModel):
-    question: str
-    state: str
+    question: str = Field(max_length=1_000)
+    state: str = Field(max_length=100)
 
 
 class RightsSourceReference(BaseModel):

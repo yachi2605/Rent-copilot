@@ -16,7 +16,16 @@ async function ensureOk(res: Response, fallback: string): Promise<Response> {
   let detail = fallback;
   try {
     const body = await res.json();
-    if (body?.detail) detail = typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail);
+    if (body?.detail) {
+      if (typeof body.detail === 'string') {
+        detail = body.detail;
+      } else if (body.detail.message) {
+        const missing = body.detail.missing_pages?.join(', ');
+        detail = `${body.detail.message}${missing ? ` Missing pages: ${missing}.` : ''}`;
+      } else {
+        detail = JSON.stringify(body.detail);
+      }
+    }
   } catch {
     // response body wasn't JSON; keep fallback message
   }
@@ -44,6 +53,7 @@ export async function analyzeLease(file: File) {
   form.append('file', file);
   const res = await fetch(`${BACKEND_URL}/lease/analyze`, {
     method: 'POST',
+    credentials: 'include',
     body: form,
     headers: await authHeaders(''),
   });
@@ -54,6 +64,7 @@ export async function analyzeLease(file: File) {
 export async function getProactiveQA(leaseText: string) {
   const res = await fetch(`${BACKEND_URL}/lease/proactive-qa`, {
     method: 'POST',
+    credentials: 'include',
     headers: await authHeaders(),
     body: JSON.stringify({ lease_text: leaseText }),
   });
@@ -64,6 +75,7 @@ export async function getProactiveQA(leaseText: string) {
 export async function askLeaseQuestionText(leaseText: string, question: string) {
   const res = await fetch(`${BACKEND_URL}/lease/ask-text`, {
     method: 'POST',
+    credentials: 'include',
     headers: await authHeaders(),
     body: JSON.stringify({ lease_text: leaseText, question }),
   });
@@ -74,6 +86,7 @@ export async function askLeaseQuestionText(leaseText: string, question: string) 
 export async function negotiateClause(clause: string, clauseText: string, explanation: string) {
   const res = await fetch(`${BACKEND_URL}/lease/negotiate-clause`, {
     method: 'POST',
+    credentials: 'include',
     headers: await authHeaders(),
     body: JSON.stringify({ clause, clause_text: clauseText, explanation }),
   });
@@ -84,6 +97,7 @@ export async function negotiateClause(clause: string, clauseText: string, explan
 export async function getMoveOutChecklist(leaseText: string) {
   const res = await fetch(`${BACKEND_URL}/lease/moveout-checklist`, {
     method: 'POST',
+    credentials: 'include',
     headers: await authHeaders(),
     body: JSON.stringify({ lease_text: leaseText }),
   });
@@ -97,6 +111,7 @@ export async function askLeaseQuestion(file: File, question: string) {
   form.append('question', question);
   const res = await fetch(`${BACKEND_URL}/lease/ask`, {
     method: 'POST',
+    credentials: 'include',
     body: form,
     headers: await authHeaders(''),
   });
@@ -125,6 +140,7 @@ export async function getLeaseHistoryDetail(id: string) {
 export async function checkScam(listingText: string) {
   const res = await fetch(`${BACKEND_URL}/scam/check`, {
     method: 'POST',
+    credentials: 'include',
     headers: await authHeaders(),
     body: JSON.stringify({ listing_text: listingText }),
   });
@@ -153,6 +169,7 @@ export async function getScamHistoryDetail(id: string) {
 export async function askTenantRights(question: string, state: string) {
   const res = await fetch(`${BACKEND_URL}/rights/ask`, {
     method: 'POST',
+    credentials: 'include',
     headers: await authHeaders(),
     body: JSON.stringify({ question, state }),
   });

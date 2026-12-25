@@ -17,8 +17,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'RentPilot — Renter-first housing platform',
-  description: 'Analyze leases, detect scams, understand rights, and find renter roommates.',
+  title: 'RentPilot — Chicago student rental checks',
+  description: 'Review lease terms and check rental listings for warning signs. Save analyses and checks in your dashboard.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [{ url: '/favicon-32.png', sizes: '32x32', type: 'image/png' }],

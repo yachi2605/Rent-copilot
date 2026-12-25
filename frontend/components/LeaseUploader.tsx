@@ -24,19 +24,22 @@ export default function LeaseUploader({ onFileSelected, isLoading }: LeaseUpload
   );
 
   return (
-    <div className="rounded-2xl border border-dashed border-white/20 bg-white/5 p-6 text-center">
-      <p className="mb-4 text-sm text-white/70">
-        Drag and drop your lease PDF here, or click to upload.
-      </p>
+    <div className="rp-section space-y-4">
+      <div>
+        <label htmlFor="lease-pdf" className="block text-base font-semibold text-brand-ink">Choose a lease PDF</label>
+        <p id="lease-pdf-help" className="mt-1 text-sm text-brand-muted">Select a text-based PDF. Scanned or unreadable pages may not be covered.</p>
+      </div>
       <input
+        id="lease-pdf"
         ref={inputRef}
         type="file"
         accept="application/pdf"
-        className="hidden"
+        aria-describedby="lease-pdf-help"
+        className="sr-only"
         onChange={(event) => handleFile(event.target.files?.[0])}
       />
-      <Button onClick={() => inputRef.current?.click()} disabled={isLoading}>
-        {isLoading ? 'Analyzing...' : 'Upload Lease PDF'}
+      <Button onClick={() => inputRef.current?.click()} disabled={isLoading} aria-controls="lease-pdf">
+        {isLoading ? 'Reviewing lease…' : 'Select PDF to review'}
       </Button>
     </div>
   );

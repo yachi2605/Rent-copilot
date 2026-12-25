@@ -13,9 +13,10 @@ const TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const MAX_ITEMS = 3;
 
 const KEYS = {
-  leases: 'rp_recent_leases',
+  leases: 'rp_recent_leases_v2',
   scams: 'rp_recent_scams',
 } as const;
+const LEGACY_LEASES_KEY = 'rp_recent_leases';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -27,8 +28,6 @@ export interface RecentLeaseResult {
   flag_count: number;
   summary: string;
   saved_at: number;      // Date.now()
-  /** Full analysis result — stored so detail views work without re-upload */
-  result: Record<string, unknown>;
 }
 
 export interface RecentScamResult {
@@ -84,7 +83,6 @@ export function saveRecentLease(
     flag_count: ((result.red_flags as unknown[]) ?? []).length,
     summary: (result.summary as string) ?? '',
     saved_at: Date.now(),
-    result,
   };
   const existing = readItems<RecentLeaseResult>(KEYS.leases);
   writeItems(KEYS.leases, [item, ...existing]);
@@ -92,11 +90,23 @@ export function saveRecentLease(
 }
 
 export function getRecentLeases(): RecentLeaseResult[] {
-  return readItems<RecentLeaseResult>(KEYS.leases);
+  // Keep legacy browser records untouched, but never return their stored raw text.
+  return [
+    ...readItems<RecentLeaseResult>(KEYS.leases),
+    ...readItems<RecentLeaseResult>(LEGACY_LEASES_KEY),
+  ]
+    .sort((a, b) => b.saved_at - a.saved_at)
+    .slice(0, MAX_ITEMS)
+    .map(({ id, file_name, score, score_label, flag_count, summary, saved_at }) => ({
+      id, file_name, score, score_label, flag_count, summary, saved_at,
+    }));
 }
 
 export function clearRecentLeases(): void {
-  if (typeof window !== 'undefined') localStorage.removeItem(KEYS.leases);
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem(KEYS.leases);
+    localStorage.removeItem(LEGACY_LEASES_KEY);
+  }
 }
 
 // ─── Scam results ─────────────────────────────────────────────────────────────

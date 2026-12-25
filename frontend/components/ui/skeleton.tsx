@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('animate-pulse rounded-2xl bg-white/[0.06]', className)}
+      className={cn('rp-skeleton animate-pulse rounded-lg bg-white/[0.06]', className)}
       {...props}
     />
   );
@@ -12,7 +12,7 @@ export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivEl
 /** A full card-shaped skeleton that matches the standard Card dimensions */
 export function SkeletonCard({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-2xl border border-white/10 bg-white/5 p-6', className)}>
+    <div className={cn('rp-skeleton-shell rounded-2xl border border-white/10 bg-white/5 p-6', className)}>
       <Skeleton className="mb-4 h-3 w-24 rounded-full" />
       <Skeleton className="mb-2 h-6 w-3/4 rounded-xl" />
       <Skeleton className="h-4 w-full rounded-xl" />
@@ -24,7 +24,7 @@ export function SkeletonCard({ className }: { className?: string }) {
 /** Stat tile skeleton (used in dashboard + match page headers) */
 export function SkeletonStat({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-2xl border border-white/10 bg-white/[0.04] p-4', className)}>
+    <div className={cn('rp-skeleton-shell rounded-2xl border border-white/10 bg-white/[0.04] p-4', className)}>
       <Skeleton className="mb-3 h-2.5 w-20 rounded-full" />
       <Skeleton className="mb-1 h-8 w-12 rounded-lg" />
       <Skeleton className="h-3 w-36 rounded-full" />
@@ -35,7 +35,7 @@ export function SkeletonStat({ className }: { className?: string }) {
 /** Activity row skeleton (lease/scam history items) */
 export function SkeletonActivityRow({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-2xl border border-white/10 bg-brand-navy/50 p-4', className)}>
+    <div className={cn('rp-skeleton-shell rounded-2xl border border-white/10 bg-brand-navy/50 p-4', className)}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 space-y-2">
           <Skeleton className="h-2.5 w-20 rounded-full" />

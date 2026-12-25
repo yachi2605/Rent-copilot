@@ -2,10 +2,10 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'RentPilot — Renter-first housing platform',
+    name: 'RentPilot — Chicago student rental checks',
     short_name: 'RentPilot',
     description:
-      'Analyze leases, detect rental scams, know your tenant rights, and find a compatible roommate.',
+      'Review lease terms, check rental listings for warning signs, and revisit saved results.',
     start_url: '/',
     display: 'standalone',
     background_color: '#0F1B2D',

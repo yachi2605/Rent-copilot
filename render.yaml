@@ -18,5 +18,7 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_KEY
         sync: false
+      - key: AI_GUEST_SESSION_SECRET
+        sync: false
       - key: FRONTEND_ORIGIN
         sync: false

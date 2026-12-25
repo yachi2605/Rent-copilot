@@ -1,70 +1,35 @@
-# RentPilot — Free Production Deployment
+# RentPilot — deployment configuration
 
-Total cost: **$0/month** (Vercel Hobby + Render Free + Supabase Free).
-Only real spend is OpenAI usage, which is capped by per-user daily quotas.
+RentPilot has a Next.js frontend, FastAPI backend, Supabase Auth/Postgres, and server-configured AI providers. Hosting plans and usage costs depend on current provider terms and traffic; this document does not assume a fixed monthly cost.
 
-## 0. One-time database setup
+## Database
 
-In the Supabase SQL editor run, in order (skip any you've already run):
+For a new Supabase database, review and apply these files in order:
 
 1. `database/schema.sql`
 2. `database/rls_policies.sql`
 3. `database/api_protection.sql`
 4. `database/rights_sources_seed.sql`
+5. `database/migrations/20261225_pass8_authorization_shared_quotas.sql` (review and approve first)
 
-If the project already existed before Weeks 2-5 were added, run:
+For an existing database, review `database/manual_migration_weeks_2_to_5.sql` against its current schema before applying it. Preserve existing records and policies.
 
-5. `database/manual_migration_weeks_2_to_5.sql`
+## Backend
 
-## 1. Push the repo to GitHub
+`render.yaml` describes the FastAPI service. Set `OPENAI_API_KEY`, `OPENAI_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `AI_GUEST_SESSION_SECRET` (at least 32 UTF-8 bytes, identical on every worker), and `FRONTEND_ORIGIN` in the deployment environment. Keep the Supabase service key and guest secret on the backend. `FRONTEND_ORIGIN` must match the deployed frontend origin for browser requests. Review and apply the Pass 8 migration before starting this backend; absent shared quota RPCs cause AI requests to fail closed.
 
-Render and Vercel both deploy from a GitHub repo. Private repo is fine.
+## Frontend
 
-## 2. Backend → Render (free)
+Build from `frontend/`. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_BACKEND_URL`. Configure the frontend URL in Supabase Auth's Site URL and allowed redirect URLs.
 
-1. render.com → New → Blueprint → pick your repo (it reads `render.yaml`).
-2. Fill in the env vars when prompted: `OPENAI_API_KEY`, `OPENAI_MODEL`,
-   `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` (the `sb_secret_...` one),
-   and leave `FRONTEND_ORIGIN` empty until step 3 gives you the Vercel URL.
-3. Deploy → note the URL, e.g. `https://rentpilot-api.onrender.com`.
+## Request-cost behavior
 
-Free-tier behavior: the service sleeps after 15 min idle and takes ~30s to
-wake on the first request. Acceptable for a campus launch; upgrade later if
-it bothers users.
+Lease and scam endpoints accept anonymous requests. The backend reserves authenticated, guest, feature, and global daily limits atomically in Supabase; a reservation failure returns 503 before AI work. Guest sessions default to 8 AI calls per day, authenticated feature limits use the `QUOTA_*` values, and the deployment-wide default is 200 calls per day. Lease review reserves one call per document section; fallback attempts reserve another unit, and cache hits also consume a request reservation. Lease requests bypass the shared response cache to avoid retaining private document content. All workers need identical limit settings and the same guest secret. Clearing cookies can start a new guest session, so the global cap remains important. Browsers that block third-party cookies may not retain the guest session.
 
-## 3. Frontend → Vercel (free)
+AI request bodies, PDF size, page count, extracted text, PDF extraction time, model call time, and multi-section analysis time are bounded in code. Documents with unreadable pages or exceeded limits receive no assessment. OCR is not configured.
 
-1. vercel.com → Add New Project → import the repo.
-2. Set **Root Directory** to `frontend`.
-3. Environment variables:
-   - `NEXT_PUBLIC_SUPABASE_URL` = your Supabase URL
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = the `sb_publishable_...` key
-   - `NEXT_PUBLIC_BACKEND_URL` = the Render URL from step 2
-4. Deploy → note the URL, e.g. `https://rentpilot.vercel.app`.
+## Pass 0 visibility
 
-## 4. Connect them
+The standalone Tenant Rights and public Roommate Match flows are hidden from the main navigation, homepage, footer, and dashboard. Their direct URLs and backend APIs remain accessible. No route gate, database migration, or backend behavior change is part of this cleanup.
 
-1. Back in Render → Environment → set `FRONTEND_ORIGIN` to the Vercel URL
-   (no trailing slash) → redeploy.
-2. Supabase → Authentication → URL Configuration → set Site URL to the
-   Vercel URL and add it to Redirect URLs.
-
-## 5. Verify production
-
-```bash
-BACKEND_URL=https://rentpilot-api.onrender.com python backend/scripts/smoke_test.py
-```
-
-(or just open the Vercel URL and run through the demo flow in DEMO.md).
-
-## Cost controls already built in
-
-| Control | Where | Default |
-|---|---|---|
-| Login required for all LLM features | backend `usage_service.require_user` | always on |
-| Daily quota per user | `QUOTA_LEASE_PER_DAY` / `QUOTA_SCAM_PER_DAY` / `QUOTA_RIGHTS_PER_DAY` env vars | 3 / 5 / 10 |
-| Response cache (repeat inputs free) | `llm_cache` table | always on |
-| Model choice | `OPENAI_MODEL` env var | set to the cheapest tier that works |
-
-Worst-case daily spend ≈ active_users × (3 lease + 5 scam + 10 rights) calls,
-minus cache hits. For a campus pilot this is dollars, not hundreds.
+Run local checks with `npm run lint`, `npm run build`, and `npm run backend:check` before deployment. Live smoke checks use a running backend and Supabase; the current smoke script contains a stale anonymous-login expectation and should be reviewed separately.

@@ -1,12 +1,8 @@
-import os
 from typing import Any
 
-from openai import OpenAI
 from pydantic import BaseModel
+from services.ai_provider import generate
 from services.security_service import guard_prompt_injection, scrub_pii
-
-
-DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 
 class LeaseRedFlag(BaseModel):
@@ -41,32 +37,13 @@ class ScamCheckResult(BaseModel):
     tips: list[str]
 
 
-def _get_client() -> OpenAI:
-    api_key = (os.getenv("OPENAI_API_KEY") or "").strip()
-    if not api_key:
-        raise RuntimeError("Missing OPENAI_API_KEY")
-    return OpenAI(api_key=api_key)
-
-
 def _parse_structured_response(
     system_prompt: str,
     user_prompt: str,
     response_format: type[BaseModel],
+    private_document: bool = True,
 ) -> dict[str, Any]:
-    client = _get_client()
-    completion = client.chat.completions.parse(
-        model=DEFAULT_MODEL,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        response_format=response_format,
-    )
-
-    parsed = completion.choices[0].message.parsed
-    if parsed is None:
-        raise RuntimeError("OpenAI returned no structured response")
-    return parsed.model_dump()
+    return generate(system_prompt, user_prompt, schema=response_format, private_document=private_document)
 
 
 def analyze_lease(lease_text: str) -> dict:
@@ -110,10 +87,11 @@ def check_scam(listing_text: str) -> dict:
             f"Listing:\n{guarded_listing}"
         ),
         response_format=ScamCheckResult,
+        private_document=True,
     )
 
 
-_MAX_QA_CHARS = 60_000  # safely within gpt-4o-mini's 128k-token context
+_MAX_QA_CHARS = 60_000  # dispatch also enforces each provider's byte ceiling
 
 
 def _extract_relevant_sections(lease_text: str, question: str, max_chars: int) -> str:
@@ -156,29 +134,19 @@ def _extract_relevant_sections(lease_text: str, question: str, max_chars: int) -
 def answer_lease_question(lease_text: str, question: str) -> str:
     scrubbed_text, _ = scrub_pii(lease_text)
     context = _extract_relevant_sections(scrubbed_text, question, _MAX_QA_CHARS)
-    client = _get_client()
-    completion = client.chat.completions.create(
-        model=DEFAULT_MODEL,
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "You are a lease document assistant. The user has uploaded their lease agreement. "
-                    "Answer questions ONLY based on the lease text provided. "
-                    "If the answer is not found in the lease, say so clearly — do not guess. "
-                    "Quote the relevant clause when helpful. Be concise and practical."
-                ),
-            },
-            {
-                "role": "user",
-                "content": (
-                    f"Lease document (relevant sections):\n\"\"\"\n{context}\n\"\"\"\n\n"
-                    f"Question: {question}"
-                ),
-            },
-        ],
+    return generate(
+        system_prompt=(
+            "You are a lease document assistant. The user has uploaded their lease agreement. "
+            "Answer questions ONLY based on the lease text provided. "
+            "If the answer is not found in the lease, say so clearly — do not guess. "
+            "Quote the relevant clause when helpful. Be concise and practical."
+        ),
+        user_prompt=(
+            f"Lease document (relevant sections):\n\"\"\"\n{context}\n\"\"\"\n\n"
+            f"Question: {question}"
+        ),
+        private_document=True,
     )
-    return completion.choices[0].message.content or ""
 
 
 class _ProactiveQAItem(BaseModel):
@@ -270,30 +238,20 @@ def generate_moveout_checklist(lease_text: str) -> list[dict]:
 
 
 def answer_tenant_rights(question: str, state: str, context: str) -> str:
-    client = _get_client()
-    response = client.responses.create(
-        model=DEFAULT_MODEL,
-        input=[
-            {
-                "role": "system",
-                "content": (
-                    "You are a US tenant-rights assistant. "
-                    "Answer ONLY from the provided legal-source summaries. "
-                    "If the context is incomplete, say so clearly instead of guessing. "
-                    "Use plain English, mention when a rule is local rather than statewide, "
-                    "and end with one practical next step when the context supports it."
-                ),
-            },
-            {
-                "role": "user",
-                "content": (
-                    f"The user is in {state}.\n\n"
-                    f"Grounded source summaries:\n{context}\n\n"
-                    f"Question: {question}\n\n"
-                    "Answer in 3-5 concise sentences. "
-                    "Do not cite laws or rights that are not present in the provided summaries."
-                ),
-            },
-        ],
+    return generate(
+        system_prompt=(
+            "You are a US tenant-rights assistant. "
+            "Answer ONLY from the provided legal-source summaries. "
+            "If the context is incomplete, say so clearly instead of guessing. "
+            "Use plain English, mention when a rule is local rather than statewide, "
+            "and end with one practical next step when the context supports it."
+        ),
+        user_prompt=(
+            f"The user is in {state}.\n\n"
+            f"Grounded source summaries:\n{context}\n\n"
+            f"Question: {question}\n\n"
+            "Answer in 3-5 concise sentences. "
+            "Do not cite laws or rights that are not present in the provided summaries."
+        ),
+        private_document=False,
     )
-    return response.output_text

@@ -24,16 +24,24 @@ ALTER TABLE public.llm_cache ENABLE ROW LEVEL SECURITY;
 CREATE OR REPLACE FUNCTION public.increment_api_usage(p_user_id UUID, p_feature TEXT)
 RETURNS INT
 LANGUAGE plpgsql
-SECURITY DEFINER SET search_path = public
+SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   new_count INT;
 BEGIN
+  IF auth.role() IS DISTINCT FROM 'service_role' THEN
+    RAISE EXCEPTION 'service role required';
+  END IF;
+  IF p_user_id IS NULL OR p_feature NOT IN ('lease', 'lease_qa', 'scam', 'rights') THEN
+    RAISE EXCEPTION 'invalid usage increment';
+  END IF;
   INSERT INTO public.api_usage (user_id, feature, used_on, count)
-  VALUES (p_user_id, p_feature, CURRENT_DATE, 1)
+  VALUES (p_user_id, p_feature, (now() AT TIME ZONE 'UTC')::date, 1)
   ON CONFLICT (user_id, feature, used_on)
-  DO UPDATE SET count = api_usage.count + 1
+  DO UPDATE SET count = public.api_usage.count + 1
   RETURNING count INTO new_count;
   RETURN new_count;
 END;
 $$;
+REVOKE ALL ON FUNCTION public.increment_api_usage(uuid,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.increment_api_usage(uuid,text) TO service_role;

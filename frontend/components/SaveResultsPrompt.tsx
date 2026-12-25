@@ -6,7 +6,7 @@
  * Design intent:
  * - Dismissible (once dismissed, stays gone for the session via sessionStorage)
  * - Non-blocking — sits below the result, never intercepts the workflow
- * - Clear value prop: save to account = permanent access + match feature
+ * - Clear value prop: save future results to an account
  * - Links to /signup with a ?next= param so they return to their current tool
  */
 
@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BookmarkPlus, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { buttonClasses } from '@/components/ui/button';
 
 const DISMISSED_KEY = 'rp_save_prompt_dismissed';
 
@@ -49,15 +49,13 @@ export default function SaveResultsPrompt({ context = 'this result' }: SaveResul
       </span>
 
       <div className="flex-1 space-y-1">
-        <p className="font-semibold text-white">Save {context} permanently</p>
-        <p className="text-sm leading-relaxed text-white/60">
-          Create a free account to access {context} later, track all your analyses, and unlock roommate matching.
+        <p className="font-semibold text-brand-ink">Keep future results in your account</p>
+        <p className="text-sm leading-relaxed text-brand-muted">
+          Create an account to save future reviews and reopen them from your dashboard. {context} will not be copied into the new account automatically.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Link href={signupHref}>
-            <Button className="h-9 px-4 text-sm">Create free account</Button>
-          </Link>
-          <Link href="/login" className="text-sm text-white/50 hover:text-white/80 transition-colors">
+          <Link href={signupHref} className={buttonClasses()}>Create free account</Link>
+          <Link href="/login" className="text-sm text-brand-muted hover:text-brand-muted transition-colors">
             Already have one? Sign in
           </Link>
         </div>
@@ -66,7 +64,7 @@ export default function SaveResultsPrompt({ context = 'this result' }: SaveResul
       <button
         onClick={dismiss}
         aria-label="Dismiss"
-        className="shrink-0 rounded-lg p-1 text-white/30 transition hover:text-white/60"
+        className="shrink-0 rounded-lg p-1 text-brand-muted transition hover:text-brand-muted"
       >
         <X size={16} />
       </button>

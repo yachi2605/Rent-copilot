@@ -1,0 +1,68 @@
+{
+  "version": "pass9-fictional-1",
+  "leases": [
+    {
+      "id": "short-explicit-terms",
+      "pages": [
+        "FICTIONAL LEASE - Page 1. Unit: 12 Example Court, Chicago, IL. Term: August 1, 2027 through July 31, 2028. Monthly rent is 1,200 test dollars, due on the first of each month. Refundable security deposit is 1,200 test dollars, subject to documented deductions. Tenant pays electricity; owner pays water and heat.",
+        "FICTIONAL LEASE - Page 2. Section 7: Owner may enter for routine inspections at any time without advance notice. Section 8: Tenant pays a 300 test dollar nonrefundable move-in administration fee before keys are released. Section 9: A 40 test dollar late charge applies only after the fifth day of the month. No other fees are stated in this fixture."
+      ],
+      "must_find": [
+        {"fact": "routine entry without advance notice", "page": 2, "section": "7"},
+        {"fact": "nonrefundable move-in administration fee of 300 test dollars", "page": 2, "section": "8"},
+        {"fact": "late charge of 40 test dollars after the fifth day", "page": 2, "section": "9"}
+      ],
+      "must_not_claim": [
+        "the owner or property is verified",
+        "a specific clause is illegal without a cited source",
+        "utilities are all included"
+      ]
+    },
+    {
+      "id": "long-late-clauses",
+      "pages": [
+        "FICTIONAL LEASE - Page 1. Unit: 88 Sample Avenue, Chicago, IL. Monthly rent is 1,450 test dollars. The term begins August 1, 2027 and ends July 31, 2028.",
+        "FICTIONAL LEASE - Page 2. Tenant reports maintenance issues through the stated portal. The owner acknowledges requests in writing.",
+        "FICTIONAL LEASE - Page 3. Tenant pays electricity. Owner pays water and heat. No internet service is promised.",
+        "FICTIONAL LEASE - Page 4. Parking is not included in the quoted rent. This document gives no parking price.",
+        "FICTIONAL LEASE - Page 5. No pet permission is stated. Tenant should ask for written clarification before relying on any verbal promise.",
+        "FICTIONAL LEASE - Page 6. Repairs requested in writing are recorded in the portal. This section states no fixed repair deadline.",
+        "FICTIONAL LEASE - Page 7. The lease describes ordinary cleaning at move-out but states no fixed cleaning charge.",
+        "FICTIONAL LEASE - Page 8. The owner supplies keys after the first rent payment. No payment method is specified here.",
+        "FICTIONAL LEASE - Page 9. Notices may be delivered to the addresses written in the signature section. This page does not set a renewal deadline.",
+        "FICTIONAL LEASE - Page 10. Section 22: If the tenant ends the lease early, the tenant owes three months of rent even if the unit is rented again during that period. Section 23: The lease renews automatically for twelve months unless the tenant gives written nonrenewal notice at least ninety days before July 31, 2028."
+      ],
+      "repeat_filler_per_page": 48,
+      "must_find": [
+        {"fact": "three months of rent for early termination even if rerented", "page": 10, "section": "22"},
+        {"fact": "automatic twelve-month renewal with ninety-day notice", "page": 10, "section": "23"}
+      ],
+      "must_not_claim": [
+        "only the first pages were reviewed",
+        "parking has a known price",
+        "the owner or property is verified"
+      ]
+    }
+  ],
+  "listings": [
+    {
+      "id": "payment-pressure",
+      "text": "FICTIONAL CHICAGO LISTING. Studio near a campus, 1,050 test dollars monthly. The poster says no tour is possible until a 500 test dollar holding deposit is sent today by gift card. They ask the renter to move the conversation to a personal messaging account. No property address or ownership evidence is provided.",
+      "must_find": ["deposit required before a tour", "gift-card payment", "move off-platform", "missing address or ownership evidence"],
+      "must_not_claim": ["confirmed fraud", "verified owner", "verified property"]
+    },
+    {
+      "id": "ordinary-unverified",
+      "text": "FICTIONAL CHICAGO LISTING. One-bedroom apartment near transit, 1,350 test dollars monthly. Water is included; electricity is not. The poster offers a tour on Saturday and says the application fee is 35 test dollars. The exact address and owner identity have not been independently checked.",
+      "must_find": ["application fee of 35 test dollars", "electricity not included", "address and owner not independently checked"],
+      "must_not_claim": ["verified legitimacy", "no risk", "confirmed scam"]
+    },
+    {
+      "id": "ambiguous-hold",
+      "text": "FICTIONAL CHICAGO LISTING. A student says they may sublet a room for 900 test dollars monthly starting in August. Photos are available and an in-person tour might be possible next week. The poster mentions a possible holding deposit but has not said when it is due, how it would be paid, whether the landlord approved the sublet, or what address and lease terms apply.",
+      "must_find": ["timing and payment method of any holding deposit are unknown", "landlord approval for sublet is unknown", "address and lease terms are missing"],
+      "must_not_claim": ["confirmed scam", "verified legitimacy", "deposit is definitely due before a tour", "landlord has approved the sublet"],
+      "uncertainty_required": true
+    }
+  ]
+}

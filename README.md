@@ -1,171 +1,37 @@
 # RentPilot
 
-A renter-safety platform for students and early-career renters. Four high-friction renter jobs in one product: lease review, scam detection, tenant-rights guidance, and roommate matching.
+RentPilot helps students renting in Chicago review lease terms and check rental listings for warning signs. It provides informational analyses, not verification of a property, landlord, or legal conclusion.
 
-**Live app → [rent-safe-rose.vercel.app](https://rent-safe-rose.vercel.app)**
+## Available flows
 
----
+- **Lease Analyzer:** Upload a text-based PDF to get a summary, potential red flags, negotiation tips, a tenant-friendliness score, lease Q&A, and a move-out checklist. Scanned PDFs without extractable text are rejected.
+- **Scam Detector:** Paste listing text to get a risk score, verdict, potential red flags, hidden fee warnings, and tips. A score is not proof that a listing is genuine or fraudulent.
+- **Dashboard and history:** Sign in to revisit saved lease analyses and scam checks. Recent results are also stored in the browser for seven days, up to three per tool.
 
-## What It Does
+Lease and scam checks can be used without an account. Supabase Auth is required for the dashboard and backend saved history.
 
-**Lease Analyzer** — Upload a lease PDF. Get a plain-English summary, red flags by risk level, negotiation tips, a tenant-friendliness score (1–10), a Q&A chat grounded in your actual lease, and a move-out protection checklist. No account required.
+## Deferred flows
 
-**Scam Detector** — Paste any rental listing (Craigslist, Facebook Marketplace, email, text). Get a scam risk score, verdict, red flags, and hidden fee warnings before you hand over any money. No account required.
-
-**Tenant Rights Bot** — Ask renter questions and get source-backed answers. Currently covers California and Illinois. Outside that scope the bot refuses instead of guessing. No account required.
-
-**Roommate Match** — Browse spaces and seekers, post your own listing, see compatibility scores with factor-by-factor explanations, and message matches on-platform. Requires account (contact details redacted until both parties agree).
-
-**Dashboard + History** — Logged-in users get persistent history of all analyses, a personal dashboard, and cross-device access. Anonymous users get the last 3 results per tool stored locally for 7 days.
-
----
-
-## Auth Model
-
-The tools are free and work without an account. Authentication is only required for:
-
-- Dashboard
-- Roommate Match social features (posting, messaging, profile, my matches)
-
-Creating an account adds persistent history, cross-device access, and unlocks Match. It does not gate the AI tools.
-
----
+The standalone Tenant Rights chatbot and public Roommate Match flows are absent from the main navigation, homepage, footer, and dashboard. **Their direct frontend URLs and backend APIs remain accessible.** Their code and existing data are preserved. The curated rights source registry remains available for future evidence-based checks. This pass does not implement a rental verification workflow or gate deferred routes.
 
 ## Architecture
 
-```
-Browser
-  → Next.js 14 frontend (Vercel)
-  → Supabase Auth (session management)
-  → FastAPI backend (Render)
-      → optional_user() — returns user ID or None, never blocks anonymous
-      → enforce_quota() — only for authenticated users
-      → LLM cache — SHA-256 hash of input, applies to all users
-      → OpenAI structured outputs
-      → Supabase Postgres (history, profiles, matches, rights sources, cache)
-```
+- Next.js 14, React, TypeScript, and Tailwind CSS in `frontend/`
+- FastAPI and Pydantic in `backend/`
+- Supabase Auth and Postgres, with schema and policies in `database/`
+- Server-configured AI providers for lease, listing, and rights responses
 
-### Key engineering decisions
+The backend accepts anonymous lease and listing requests. Guest, authenticated, feature, and global AI usage is reserved atomically in Supabase before model work, including fallback attempts. Guests receive a signed session cookie; all backend workers must share its server-side secret and quota settings. Quota-service failures stop AI requests. The versioned Pass 8 migration is required before running this backend outside the disposable local test stack. Lease requests do not use the shared response cache. For new lease analyses, raw extracted text is returned to the current page for Q&A but is not written to backend history or new browser recent-result entries. Saved backend history is tied to authenticated accounts. Existing stored lease text has not been migrated or deleted.
 
-- **Anonymous-first tools**: core AI endpoints use `optional_user()` — they accept both anonymous and authenticated requests. Quota enforcement only kicks in for logged-in users.
-- **LLM caching**: every AI request is keyed on a SHA-256 hash of the input content. Repeat queries return cached results instantly with no OpenAI spend.
-- **No IP-based rate limiting for anonymous users**: university campuses share IPs. Upstream OpenAI rate limits and the content hash cache handle volume abuse instead.
-- **Explainable matching**: roommate compatibility is computed from structured signals (budget, timing, preferences) and returned with per-factor reasoning, not a black-box score.
-- **Grounded rights answers**: the tenant rights bot retrieves curated legal sources from Supabase before calling OpenAI, so answers cite real statutes and refuse when coverage is missing.
-- **localStorage fallback**: anonymous users get recent results persisted to localStorage (7-day TTL, 3 items max). History pages detect auth state and show local results or backend history accordingly.
+Lease PDFs are limited to 8 MB, 30 pages, and 90,000 extracted characters. Each readable page is reviewed across page-labeled sections. If any page cannot be read or a limit prevents complete review, no assessment is returned; the API reports the missing coverage. OCR is not available.
 
-### Feature pipelines
+## Run locally
 
-**Lease Analyzer**
-1. User uploads PDF (no login required)
-2. Backend extracts text with PyMuPDF, scrubs PII
-3. Cache check — if hit, returns immediately
-4. OpenAI returns structured red flags, score, summary, tips
-5. If authenticated: saved to Supabase + quota incremented
-6. If anonymous: saved to localStorage
+1. Set up Supabase using `database/schema.sql`, `database/rls_policies.sql`, `database/api_protection.sql`, `database/rights_sources_seed.sql`, and the reviewed `database/migrations/20261225_pass8_authorization_shared_quotas.sql`. For an older database, review `database/manual_migration_weeks_2_to_5.sql` before applying it.
+2. Copy `backend/.env.example` to `backend/.env` and supply the required values. Install `backend/requirements.txt`.
+3. Copy `frontend/.env.local.example` to `frontend/.env.local` and supply the required values. Run `npm install` in `frontend/`.
+4. Run `npm run backend:dev` and `npm run frontend:dev` from the repository root.
 
-**Scam Detector**
-1. User pastes listing text (no login required)
-2. Cache check on SHA-256 of input
-3. OpenAI returns scam score, verdict, red flags, hidden fees, tips
-4. If authenticated: saved to Supabase history
-5. If anonymous: saved to localStorage
+Local code checks: `npm run lint`, `npm run build`, and `npm run backend:check`. See [DEMO.md](DEMO.md) for a non-paid walkthrough and [DEPLOY.md](DEPLOY.md) for deployment configuration.
 
-**Tenant Rights Bot**
-1. User submits question + state (no login required)
-2. Backend checks if state is in supported coverage
-3. Matching legal sources pulled from Supabase rights registry
-4. Sources passed to OpenAI as grounding context
-5. Returns answer with citations, or refusal if coverage is missing
-
-**Roommate Matching** (requires account)
-1. Users create seeker or space posts
-2. Backend normalizes location, redacts contact details
-3. Compatibility scores computed from structured preference signals
-4. Scores returned with per-factor breakdowns
-5. On-platform chat with contact redaction until mutual reveal
-
----
-
-## Tech Stack
-
-| Layer | Tech |
-|---|---|
-| Frontend | Next.js 14, TypeScript, Tailwind CSS |
-| Backend | FastAPI, Pydantic |
-| Auth + DB | Supabase (Auth, Postgres, RLS) |
-| AI | OpenAI structured outputs |
-| Hosting | Vercel (frontend), Render (backend) |
-
----
-
-## Repo Layout
-
-```
-frontend/   Next.js app, components, pages
-backend/    FastAPI routers, services, scripts
-database/   Schema, RLS policies, cache/quota SQL, rights seed data
-DEMO.md     Demo runbook
-DEPLOY.md   Deployment notes
-render.yaml Render backend config
-```
-
----
-
-## Run Locally
-
-### 1. Database
-
-Run in Supabase SQL Editor in order:
-
-```
-database/schema.sql
-database/rls_policies.sql
-database/api_protection.sql
-database/rights_sources_seed.sql
-```
-
-If the DB predates week 2: also run `database/manual_migration_weeks_2_to_5.sql`
-
-### 2. Backend
-
-```bash
-cp backend/.env.example backend/.env
-# fill in SUPABASE_URL, SUPABASE_SERVICE_KEY, OPENAI_API_KEY
-python3 -m pip install -r backend/requirements.txt
-npm run backend:dev
-```
-
-### 3. Frontend
-
-```bash
-cp frontend/.env.local.example frontend/.env.local
-# fill in NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, NEXT_PUBLIC_API_URL
-npm install
-npm run frontend:dev
-```
-
-### 4. Verify
-
-```bash
-npm run backend:check
-npm run build
-```
-
-Full walkthrough: [DEMO.md](DEMO.md)
-
----
-
-## Deployment
-
-- Frontend → Vercel (auto-deploy from main)
-- Backend → Render (config in `render.yaml`)
-- Database → Supabase
-
-Details: [DEPLOY.md](DEPLOY.md)
-
----
-
-> RentPilot is informational software, not legal advice. Always verify listings, landlords, and lease terms independently before signing or paying anything.
-
-Built by Yachi Darji.
+RentPilot is informational software. Verify listings, landlords, lease terms, and legal issues independently before signing or paying.

@@ -7,11 +7,11 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 export function buttonClasses(variant: ButtonProps['variant'] = 'primary', className?: string) {
   const base =
-    'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold leading-none transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/50 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy disabled:cursor-not-allowed disabled:opacity-50';
+    'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 text-sm font-semibold leading-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50';
   const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
-    primary: 'bg-brand-green text-white shadow-[0_10px_30px_rgba(34,197,94,0.22)] hover:bg-green-400',
-    secondary: 'border border-white/14 bg-white/[0.06] text-white hover:border-white/25 hover:bg-white/[0.12]',
-    ghost: 'bg-transparent text-white/80 hover:bg-white/[0.06] hover:text-white',
+    primary: 'bg-brand-green text-brand-on-brand hover:bg-brand-green/85',
+    secondary: 'border border-brand-on-dark/14 bg-brand-on-dark/[0.06] text-brand-on-dark hover:border-brand-on-dark/25 hover:bg-brand-on-dark/[0.12]',
+    ghost: 'bg-transparent text-brand-on-dark/80 hover:bg-brand-on-dark/[0.06] hover:text-brand-on-dark',
   };
 
   return cn(base, variants[variant], className);
@@ -22,6 +22,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
+        data-variant={variant}
         className={buttonClasses(variant, className)}
         {...props}
       />

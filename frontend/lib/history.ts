@@ -23,19 +23,23 @@ export function formatVerdictLabel(verdict: string) {
   return verdict.replaceAll('_', ' ');
 }
 
-export function verdictTone(verdict: string): 'green' | 'amber' | 'red' {
+export function verdictTone(verdict: string): 'neutral' | 'amber' | 'red' {
   if (verdict === 'likely_scam') return 'red';
   if (verdict === 'suspicious') return 'amber';
-  return 'green';
+  return 'neutral';
 }
 
-export function leaseScoreTone(score: number): 'green' | 'amber' | 'red' {
+export function leaseScoreTone(score: number, coverage?: { total_pages?: number; processed_pages?: number[] }): 'green' | 'amber' | 'red' | 'neutral' {
+  if (!coverage || typeof coverage.total_pages !== 'number' || !Array.isArray(coverage.processed_pages)) return 'neutral';
+  if (coverage.processed_pages.length < coverage.total_pages) return 'amber';
   if (score >= 7) return 'green';
   if (score >= 4) return 'amber';
   return 'red';
 }
 
-export function leaseScoreLabel(score: number) {
+export function leaseScoreLabel(score: number, coverage?: { total_pages?: number; processed_pages?: number[] }) {
+  if (!coverage || typeof coverage.total_pages !== 'number' || !Array.isArray(coverage.processed_pages)) return 'Coverage unknown';
+  if (coverage.processed_pages.length < coverage.total_pages) return 'Partial review';
   if (score >= 7) return 'Tenant-friendly';
   if (score >= 4) return 'Mixed';
   return 'Landlord-heavy';

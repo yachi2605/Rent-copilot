@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Rental decision demo · RentPilot</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="data.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to comparison</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="wordmark">RentPilot<span class="wordmark-dot">.</span></div>
+        <span class="demo-tag">Local usability demo</span>
+      </div>
+    </header>
+    <main id="main" class="page-shell">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Before you pay</p>
+        <h1 id="page-title">Compare the terms in front of you.</h1>
+        <p class="intro-copy">Read a fictional listing, message, and lease excerpt together. Select any term to see its exact supporting text and the questions still open.</p>
+        <div class="scope-note" role="note"><strong>Scope of this demo</strong><span>Terms agree means the supplied text matches. It does not check who posted the listing, the property, or whether a payment request is legitimate.</span></div>
+      </section>
+
+      <section class="scenario-section" aria-labelledby="scenario-heading">
+        <div class="section-heading">
+          <div><p class="eyebrow">Fictional examples</p><h2 id="scenario-heading">Choose a rental</h2></div>
+          <p>Each example uses only the text shown below.</p>
+        </div>
+        <div class="scenario-switch" role="group" aria-label="Rental scenario" id="scenario-switch"></div>
+      </section>
+
+      <section class="sources-section" aria-labelledby="sources-heading">
+        <div class="section-heading">
+          <div><p class="eyebrow">01 / Source text</p><h2 id="sources-heading">Read the three sources</h2></div>
+          <p>Evidence quotes are highlighted when you select a term.</p>
+        </div>
+        <div id="source-grid" class="source-grid"></div>
+      </section>
+
+      <div class="analysis-grid">
+        <section class="comparison-section" aria-labelledby="comparison-heading">
+          <div class="section-heading"><div><p class="eyebrow">02 / Compare</p><h2 id="comparison-heading">Where terms stand</h2></div></div>
+          <p class="helper">Select a row to inspect every supporting quote.</p>
+          <div id="comparison-list" class="comparison-list"></div>
+          <div id="evidence-detail" class="evidence-detail" aria-live="polite"></div>
+        </section>
+        <aside class="decision-column">
+          <section class="cost-card" aria-labelledby="cost-heading">
+            <p class="eyebrow">03 / Cost</p><h2 id="cost-heading">Cost breakdown</h2>
+            <div id="cost-list"></div>
+            <div id="cost-total"></div>
+          </section>
+          <section class="question-card" aria-labelledby="question-heading">
+            <p class="eyebrow">04 / Next step</p><h2 id="question-heading">Ask before paying</h2>
+            <ul id="question-list"></ul>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <footer class="site-footer">RentPilot · Fictional usability prototype · No account or document upload</footer>
+  </body>
+</html>

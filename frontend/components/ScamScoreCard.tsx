@@ -6,9 +6,9 @@ interface ScamScoreCardProps {
   result: ScamCheckResult;
 }
 
-const verdictTone: Record<string, 'green' | 'amber' | 'red'> = {
-  likely_legit: 'green',
-  possibly_legit: 'green',
+const verdictTone: Record<string, 'neutral' | 'amber' | 'red'> = {
+  likely_legit: 'neutral',
+  possibly_legit: 'neutral',
   suspicious: 'amber',
   likely_scam: 'red',
 };
@@ -16,51 +16,43 @@ const verdictTone: Record<string, 'green' | 'amber' | 'red'> = {
 export default function ScamScoreCard({ result }: ScamScoreCardProps) {
   const tone = verdictTone[result.verdict];
   return (
-    <Card className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-xl font-semibold">Scam Risk</h3>
-        <Badge tone={tone}>{result.verdict.replace('_', ' ')}</Badge>
-      </div>
-      <div className="flex items-center gap-6">
-        <div
-          className="flex h-32 w-32 items-center justify-center rounded-full"
-          style={{
-            background: `conic-gradient(#22C55E ${100 - result.scam_score}%, #EF4444 ${result.scam_score}%)`,
-          }}
-        >
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-brand-navy text-2xl font-semibold">
-            {result.scam_score}
-          </div>
+    <Card className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-brand-line pb-5">
+        <div>
+          <p className="text-sm font-medium text-brand-muted">AI assessment</p>
+          <h2 className="mt-2 text-2xl font-semibold">Listing risk signals</h2>
+          <p className="rp-provenance mt-2">This score describes patterns in the text you supplied. RentPilot has not verified the listing, landlord, or property.</p>
         </div>
-        <div className="space-y-2 text-sm text-white/70">
-          <p>Red Flags: {result.red_flags.length}</p>
-          <p>Hidden Fees: {result.hidden_fees.length}</p>
+        <Badge tone={tone}>{result.verdict.replaceAll('_', ' ')}</Badge>
+      </div>
+      <div className="flex flex-wrap items-center gap-6">
+        <div className="rounded-xl border border-brand-line bg-brand-paper px-6 py-4">
+          <p className="text-sm font-medium text-brand-muted">AI risk score</p>
+          <p className="mt-1 text-4xl font-semibold tabular-nums text-brand-ink">{result.scam_score}<span className="text-base font-normal text-brand-muted"> / 100</span></p>
+        </div>
+        <div className="space-y-1 text-sm text-brand-muted">
+          <p>{result.red_flags.length} potential red flag{result.red_flags.length === 1 ? '' : 's'}</p>
+          <p>{result.hidden_fees.length} fee{result.hidden_fees.length === 1 ? '' : 's'} mentioned</p>
         </div>
       </div>
       <div>
-        <h4 className="mb-2 font-semibold">Red Flags</h4>
-        <ul className="list-disc space-y-2 pl-5 text-sm text-white/70">
-          {result.red_flags.map((flag, index) => (
-            <li key={index}>
-              <strong className="text-white">{flag.flag}: </strong>
-              {flag.explanation}
-            </li>
-          ))}
-        </ul>
+        <h3 className="mb-3 text-lg font-semibold">Potential red flags</h3>
+        {result.red_flags.length ? <ul className="space-y-3 text-sm">{result.red_flags.map((flag, index) => <li key={index} className="rounded-lg border border-brand-line p-4"><strong>{flag.flag}</strong><p className="mt-1 text-brand-muted">{flag.explanation}</p></li>)}</ul> : <p className="text-sm text-brand-muted">No red flags were identified in the supplied text. Verify the listing independently.</p>}
       </div>
       <div>
-        <h4 className="mb-2 font-semibold">Hidden Fees</h4>
-        <ul className="list-disc space-y-2 pl-5 text-sm text-white/70">
+        <h3 className="mb-2 text-lg font-semibold">Possible fees</h3>
+        <ul className="list-disc space-y-2 pl-5 text-sm text-brand-muted">
           {result.hidden_fees.map((fee, index) => (
             <li key={index}>
               {fee.fee_type} — {fee.estimated_amount}
             </li>
           ))}
         </ul>
+        {!result.hidden_fees.length && <p className="text-sm text-brand-muted">No possible fees were identified in the supplied text. Ask for a complete fee schedule.</p>}
       </div>
       <div>
-        <h4 className="mb-2 font-semibold">Safety Tips</h4>
-        <ul className="list-disc space-y-2 pl-5 text-sm text-white/70">
+        <h3 className="mb-2 text-lg font-semibold">Suggested next steps</h3>
+        <ul className="list-disc space-y-2 pl-5 text-sm text-brand-muted">
           {result.tips.map((tip, index) => (
             <li key={index}>{tip}</li>
           ))}

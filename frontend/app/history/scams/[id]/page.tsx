@@ -6,9 +6,11 @@ import { useParams } from 'next/navigation';
 import { getScamHistoryDetail } from '@/lib/api';
 import ScamScoreCard from '@/components/ScamScoreCard';
 import { SavedScamCheck } from '@/types';
-import { Button } from '@/components/ui/button';
+import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { formatHistoryDate, truncateText } from '@/lib/history';
+import { formatHistoryDate } from '@/lib/history';
+import { StatusPanel } from '@/components/ui/status-panel';
+import { SkeletonCard } from '@/components/ui/skeleton';
 
 export default function ScamHistoryDetailPage() {
   const params = useParams<{ id: string }>();
@@ -50,40 +52,33 @@ export default function ScamHistoryDetailPage() {
   }, [checkId]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="rp-app space-y-6">
+      <div className="rp-page-header flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-2">
-          <Link href="/history/scams" className="text-sm font-medium text-amber-200">
-            ← Back to scam history
+          <Link href="/history/scams" className="text-sm font-medium text-brand-green">
+            ← Back to listing history
           </Link>
-          <h1 className="font-sora text-3xl font-bold">Saved scam check</h1>
+          <h1 className="font-sora text-3xl font-semibold">Saved listing check</h1>
           {item && (
-            <p className="max-w-3xl text-sm text-white/55">
-              Saved {formatHistoryDate(item.created_at)} · {truncateText(item.listing_input, 140)}
-            </p>
+            <p className="text-sm text-brand-muted">Saved {formatHistoryDate(item.created_at)}</p>
           )}
         </div>
-        <Link href="/scam-checker">
-          <Button>Check another listing</Button>
-        </Link>
+        <Link href="/scam-checker" className={buttonClasses()}>Check another listing</Link>
       </div>
 
-      {loading && <p className="text-sm text-white/50">Loading scam check...</p>}
+      {loading && <div aria-label="Loading saved listing check"><SkeletonCard /></div>}
 
       {error && (
-        <Card className="border-amber-400/20 bg-amber-400/5 text-amber-100">
-          <p className="font-medium">Couldn&apos;t load this saved scam check.</p>
-          <p className="mt-1 text-sm text-amber-100/70">{error}</p>
-        </Card>
+        <StatusPanel title="Could not load this saved listing check" tone="error">{error}</StatusPanel>
       )}
 
       {item && (
         <>
-          <Card className="space-y-3 border-white/10 bg-white/[0.04]">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-amber-300/80">
-              Listing snapshot
+          <Card className="space-y-3 border-brand-line bg-brand-on-brand">
+            <p className="text-sm font-medium text-brand-ink">
+              Submitted listing text · not verified
             </p>
-            <p className="text-sm leading-relaxed text-white/70">{item.listing_input}</p>
+            <p className="text-sm leading-relaxed text-brand-muted">{item.listing_input}</p>
           </Card>
 
           <ScamScoreCard result={item.result} />

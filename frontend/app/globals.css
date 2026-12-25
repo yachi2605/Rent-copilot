@@ -1,15 +1,472 @@
+/* Hallmark · v2.0.0 · redesign: full · genre: editorial · theme: RentPilot brand · job: start a rental review · hero: Settled · nav: compact review links · footer: quiet utility · signature: two direct review choices */
+/* Hallmark · pre-emit critique: P5 H4 E5 S4 R5 V4 · weakest: H, the actions could read as generic tools; paired them with concrete lease and listing outcomes. */
+/* Hallmark · dropped {href} · repeated tool cards became direct links to the same two routes */
+/* Hallmark · dropped closing_analyze_lease, closing_get_started · the repeated closing promotion was retired from the homepage */
+/* Hallmark · dropped onClick={() => trackEvent('home_tool_card_clicked' · tool cards now have explicit lease and listing links */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
   color-scheme: dark;
+  --color-brand-navy: 15 27 45;
+  --color-brand-green: 20 107 85;
+  --color-brand-red: 185 58 58;
+  --color-brand-amber: 169 104 15;
+  --color-paper: 247 248 245;
+  --color-paper-deep: 235 239 234;
+  --color-ink: 20 38 58;
+  --color-ink-muted: 77 93 99;
+  --color-rule: 200 211 206;
+  --color-focus: 97 208 177;
+  --color-on-dark: 244 247 245;
+  --color-on-brand: 252 253 251;
+  --font-heading: var(--font-sora);
+  --font-body: var(--font-inter);
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
-  @apply bg-brand-navy text-white font-inter;
+  background: rgb(var(--color-brand-navy));
+  color: rgb(var(--color-on-dark));
+  font-family: var(--font-body), sans-serif;
 }
 
 a {
-  @apply text-white/80 hover:text-white transition-colors;
+  color: inherit;
+}
+
+button,
+a,
+input,
+textarea,
+select,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(button, a, input, textarea, select, summary):focus-visible {
+  outline: 3px solid rgb(var(--color-focus));
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:is(button, a):active {
+  opacity: 0.85;
+}
+
+::selection {
+  background: rgb(var(--color-focus));
+  color: rgb(var(--color-brand-navy));
+}
+
+.rp-home {
+  background: rgb(var(--color-paper));
+  border-radius: 1.25rem;
+  color: rgb(var(--color-ink));
+  margin-inline: calc(-1 * clamp(1rem, 3vw, 1.5rem));
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+.rp-home h1,
+.rp-home h2,
+.rp-home h3 {
+  font-family: var(--font-heading), sans-serif;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.rp-home p {
+  text-wrap: pretty;
+}
+
+.rp-home :is(a, button):focus-visible {
+  outline-color: rgb(var(--color-brand-navy));
+}
+
+.rp-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.54fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: end;
+  min-height: 34rem;
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+
+.rp-hero h1 {
+  max-width: 14ch;
+  font-size: clamp(2.7rem, 5.4vw, 5.25rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1.06;
+}
+
+.rp-hero-lede {
+  max-width: 38rem;
+  margin-top: 1.5rem;
+  color: rgb(var(--color-ink-muted));
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.6;
+}
+
+.rp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.rp-actions a {
+  display: inline-flex;
+}
+
+.rp-home .rp-home-secondary {
+  border-color: rgb(var(--color-ink));
+  background: transparent;
+  color: rgb(var(--color-ink));
+}
+
+.rp-home .rp-home-secondary:hover {
+  background: rgb(var(--color-paper-deep));
+}
+
+.rp-hero-side {
+  display: grid;
+  justify-items: center;
+  align-self: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.rp-hero-illustration {
+  display: block;
+  width: 100%;
+  max-width: 25rem;
+  height: auto;
+  aspect-ratio: 5 / 4;
+}
+
+.rp-hero-note {
+  border-left: 2px solid rgb(var(--color-brand-green));
+  padding-left: 1.25rem;
+  color: rgb(var(--color-ink-muted));
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.rp-hero-note strong {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: rgb(var(--color-ink));
+  font-weight: 600;
+}
+
+.rp-review-section {
+  border-top: 1px solid rgb(var(--color-rule));
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.rp-review-section h2 {
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.rp-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.rp-review-item {
+  border: 1px solid rgb(var(--color-rule));
+  border-radius: 0.75rem;
+  background: rgb(var(--color-on-brand));
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+.rp-review-item h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.rp-review-item p {
+  margin-top: 0.75rem;
+  color: rgb(var(--color-ink-muted));
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.rp-review-item a {
+  display: inline-block;
+  margin-top: 1.25rem;
+  color: rgb(var(--color-brand-green));
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.rp-home-footnote {
+  border-top: 1px solid rgb(var(--color-rule));
+  padding-top: 1.5rem;
+  color: rgb(var(--color-ink-muted));
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.rp-home-footnote a {
+  color: rgb(var(--color-brand-green));
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Astryx-inspired application patterns, adapted to RentPilot's existing stack. */
+.rp-app {
+  color-scheme: light;
+  min-height: 35rem;
+  margin-inline: calc(-1 * clamp(1rem, 3vw, 1.5rem));
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 1.25rem;
+  background: rgb(var(--color-paper));
+  color: rgb(var(--color-ink));
+}
+
+.rp-app :is(h1, h2, h3) {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.rp-app h1,
+.rp-app h2 {
+  font-family: var(--font-heading), sans-serif;
+}
+
+.rp-app p {
+  text-wrap: pretty;
+}
+
+.rp-app :is(a, button, input, textarea, select):focus-visible {
+  outline-color: rgb(var(--color-brand-navy));
+}
+
+.rp-app .rp-card {
+  border-color: rgb(var(--color-rule));
+  background: rgb(var(--color-on-brand));
+  background-image: none;
+  box-shadow: none;
+}
+
+.rp-app .rp-input {
+  border-color: rgb(var(--color-rule));
+  background: rgb(var(--color-on-brand));
+  color: rgb(var(--color-ink));
+  font-size: 1rem;
+}
+
+.rp-app .rp-input::placeholder {
+  color: rgb(var(--color-ink-muted));
+}
+
+.rp-app .rp-input:disabled {
+  background: rgb(var(--color-paper-deep));
+}
+
+.rp-app button[data-variant='secondary'],
+.rp-app button[data-variant='ghost'] {
+  color: rgb(var(--color-ink));
+  border-color: rgb(var(--color-rule));
+  background: rgb(var(--color-on-brand));
+}
+
+.rp-app button[data-variant='secondary']:hover,
+.rp-app button[data-variant='ghost']:hover {
+  background: rgb(var(--color-paper-deep));
+}
+
+.rp-app .rp-action-secondary {
+  color: rgb(var(--color-ink));
+  border-color: rgb(var(--color-rule));
+  background: rgb(var(--color-on-brand));
+}
+
+.rp-app .rp-action-secondary:hover {
+  background: rgb(var(--color-paper-deep));
+}
+
+.rp-app .rp-badge {
+  border-radius: 0.45rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.rp-app .rp-badge[data-tone='green'] {
+  border-color: rgb(var(--color-brand-green) / 0.3);
+  background: rgb(var(--color-brand-green) / 0.08);
+  color: rgb(var(--color-brand-green));
+}
+
+.rp-app .rp-badge[data-tone='amber'] {
+  border-color: rgb(var(--color-brand-amber) / 0.3);
+  background: rgb(var(--color-brand-amber) / 0.08);
+  color: rgb(var(--color-brand-amber));
+}
+
+.rp-app .rp-badge[data-tone='red'] {
+  border-color: rgb(var(--color-brand-red) / 0.3);
+  background: rgb(var(--color-brand-red) / 0.08);
+  color: rgb(var(--color-brand-red));
+}
+
+.rp-app .rp-badge[data-tone='neutral'] {
+  border-color: rgb(var(--color-rule));
+  background: rgb(var(--color-paper-deep));
+  color: rgb(var(--color-ink));
+}
+
+.rp-app .rp-skeleton {
+  background: rgb(var(--color-paper-deep));
+}
+
+.rp-app .rp-skeleton-shell {
+  border-color: rgb(var(--color-rule));
+  background: rgb(var(--color-on-brand));
+}
+
+.rp-app .rp-feedback {
+  border: 1px solid rgb(var(--color-rule));
+  border-radius: 0.75rem;
+  background: rgb(var(--color-on-brand));
+  padding: 1.25rem;
+}
+
+.rp-app .rp-feedback[data-tone='error'] {
+  border-color: rgb(var(--color-brand-red) / 0.35);
+  background: rgb(var(--color-brand-red) / 0.06);
+}
+
+.rp-app .rp-feedback[data-tone='warning'] {
+  border-color: rgb(var(--color-brand-amber) / 0.35);
+  background: rgb(var(--color-brand-amber) / 0.06);
+}
+
+.rp-app .rp-feedback[data-tone='success'] {
+  border-color: rgb(var(--color-brand-green) / 0.35);
+  background: rgb(var(--color-brand-green) / 0.06);
+}
+
+.rp-app .rp-feedback-title {
+  color: rgb(var(--color-ink));
+  font-weight: 700;
+}
+
+.rp-app .rp-feedback-body {
+  margin-top: 0.35rem;
+  color: rgb(var(--color-ink-muted));
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.rp-app .rp-page-header {
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid rgb(var(--color-rule));
+  padding-bottom: 1.5rem;
+}
+
+.rp-app .rp-page-header h1 {
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.rp-app .rp-page-header p {
+  max-width: 44rem;
+  margin-top: 0.65rem;
+  color: rgb(var(--color-ink-muted));
+  line-height: 1.6;
+}
+
+.rp-app .rp-section {
+  border: 1px solid rgb(var(--color-rule));
+  border-radius: 0.75rem;
+  background: rgb(var(--color-on-brand));
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.rp-app .rp-coverage {
+  border-left: 3px solid rgb(var(--color-brand-green));
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: rgb(var(--color-ink));
+}
+
+.rp-app .rp-provenance {
+  color: rgb(var(--color-ink-muted));
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.rp-app .rp-link {
+  color: rgb(var(--color-brand-green));
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 720px) {
+  .rp-app {
+    border-radius: 0.75rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .rp-home {
+    border-radius: 0.75rem;
+  }
+
+  .rp-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    min-height: 0;
+    padding-block: 2rem 3rem;
+  }
+
+  .rp-actions,
+  .rp-actions a,
+  .rp-actions button {
+    width: 100%;
+  }
+
+  .rp-hero-side {
+    gap: 0.5rem;
+  }
+
+  .rp-hero-illustration {
+    max-width: 17rem;
+  }
+
+  .rp-review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -8,21 +8,7 @@ import { trackEvent } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-
-const LOGIN_CONTEXT = [
-  {
-    title: 'Resume saved analyses',
-    text: 'Open past lease reviews and scam checks without re-uploading or re-running them.',
-  },
-  {
-    title: 'Continue match conversations',
-    text: 'Pick up your roommate search and any on-platform conversations where you left off.',
-  },
-  {
-    title: 'Tools still work without logging in',
-    text: 'Lease Analyzer, Scam Detector, and Tenant Rights are always free — no account required to use them.',
-  },
-];
+import { StatusPanel } from '@/components/ui/status-panel';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -89,49 +75,43 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[0.92fr_1.08fr]">
-      <Card className="space-y-6 border-white/10 bg-white/[0.04] p-6 sm:p-8">
+    <div className="rp-app grid gap-6 lg:grid-cols-[0.92fr_1.08fr]">
+      <Card className="space-y-6 border-brand-line bg-brand-on-brand p-6 sm:p-8">
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/45">
-            Sign in
-          </p>
-          <h1 className="font-sora text-3xl font-bold sm:text-4xl">Welcome back</h1>
-          <p className="text-sm leading-relaxed text-white/65">
-            Sign in to reopen your saved analyses, continue matching, and access results from any device.
+          <h1 className="font-sora text-3xl font-semibold sm:text-4xl">Sign in to your reviews</h1>
+          <p className="text-sm leading-relaxed text-brand-muted">
+            Sign in to reopen saved lease and listing results from your account.
           </p>
         </div>
 
-        <div className="space-y-4">
-          <Input
-            placeholder="Email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-          <Input
-            placeholder="Password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          {notice && <p className="text-sm text-green-300">{notice}</p>}
-          <Button className="w-full" onClick={handleLogin} disabled={loading}>
+        <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); handleLogin(); }}>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium" htmlFor="login-email">Email</label>
+            <Input id="login-email" autoComplete="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium" htmlFor="login-password">Password</label>
+            <Input id="login-password" autoComplete="current-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          </div>
+          {error && <StatusPanel title="Sign in needs attention" tone="error">{error}</StatusPanel>}
+          {notice && <StatusPanel title="Confirmation email sent" tone="success">{notice}</StatusPanel>}
+          <Button type="submit" className="w-full" disabled={loading}>
             {loading ? 'Signing in...' : 'Sign in'}
           </Button>
           {canResend && (
             <Button
               className="w-full"
               variant="ghost"
+              type="button"
               onClick={handleResendConfirmation}
               disabled={resending}
             >
               {resending ? 'Sending confirmation...' : 'Resend confirmation email'}
             </Button>
           )}
-        </div>
+        </form>
 
-        <p className="text-sm text-white/60">
+        <p className="text-sm text-brand-muted">
           New here?{' '}
           <Link href="/signup" className="text-brand-green">
             Create an account
@@ -140,17 +120,14 @@ export default function LoginPage() {
       </Card>
 
       <div className="space-y-4">
-        {LOGIN_CONTEXT.map((item) => (
-          <Card key={item.title} className="border-white/10 bg-white/[0.04] p-5">
-            <p className="font-semibold text-white">{item.title}</p>
-            <p className="mt-2 text-sm leading-relaxed text-white/60">{item.text}</p>
-          </Card>
-        ))}
-
-        <Card className="border-sky-400/20 bg-sky-400/5 p-5 text-sm text-sky-100/85">
-          <p className="font-semibold text-sky-100">Why confirmation matters</p>
+        <Card className="p-6">
+          <h2 className="text-lg font-semibold">Your saved work</h2>
+          <p className="mt-2 text-sm leading-relaxed text-brand-muted">Reopen saved lease reviews and listing checks from your dashboard. You can use either review tool without signing in.</p>
+        </Card>
+        <Card className="p-5 text-sm text-brand-muted">
+          <p className="font-medium text-brand-ink">Email confirmation</p>
           <p className="mt-2 leading-relaxed">
-            Email confirmation reduces spam accounts and keeps renter histories, AI usage, and roommate messaging tied to real accounts instead of disposable sessions.
+            Email confirmation helps protect your account and saved renter history.
           </p>
         </Card>
       </div>

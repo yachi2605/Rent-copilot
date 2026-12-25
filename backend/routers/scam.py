@@ -6,7 +6,7 @@ from database import get_supabase
 from models.schemas import ScamCheckHistoryItem, ScamCheckHistoryResponse, ScamCheckRequest, ScamCheckResponse
 from services.logging_service import log_event
 from services.openai_service import check_scam
-from services.usage_service import cache_key, enforce_quota, get_cached, optional_user, require_user, set_cached
+from services.usage_service import cache_key, get_cached, reserve_ai_request, require_user, set_cached
 
 router = APIRouter()
 logger = logging.getLogger("rentpilot")
@@ -33,18 +33,16 @@ def _normalize_scam_history_row(row: dict[str, Any]) -> dict[str, Any]:
 
 @router.post("/check", response_model=ScamCheckResponse)
 async def scam_check(body: ScamCheckRequest, request: Request):
-    user_id = optional_user(request)
+    user_id = reserve_ai_request(request, "scam")
     log_event(logger, "scam_check_requested", user_id=user_id or "anonymous", input_chars=len(body.listing_text))
 
-    # Identical listings are served from cache — no OpenAI cost, no quota use.
+    # Cache hits still consume a request reservation to bound repeated traffic.
     key = cache_key("scam", body.listing_text)
     cached = get_cached(key)
     if cached is not None:
         log_event(logger, "scam_check_cache_hit", user_id=user_id or "anonymous", input_chars=len(body.listing_text))
         return cached
 
-    if user_id:
-        enforce_quota(user_id, "scam")
     result = check_scam(body.listing_text)
     set_cached(key, "scam", result)
     log_event(

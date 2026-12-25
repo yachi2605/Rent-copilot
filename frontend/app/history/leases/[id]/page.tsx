@@ -6,9 +6,11 @@ import { useParams } from 'next/navigation';
 import { getLeaseHistoryDetail } from '@/lib/api';
 import LeaseResultCard from '@/components/LeaseResultCard';
 import { SavedLeaseAnalysis } from '@/types';
-import { Button } from '@/components/ui/button';
+import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { formatHistoryDate } from '@/lib/history';
+import { StatusPanel } from '@/components/ui/status-panel';
+import { SkeletonCard } from '@/components/ui/skeleton';
 
 export default function LeaseHistoryDetailPage() {
   const params = useParams<{ id: string }>();
@@ -50,50 +52,40 @@ export default function LeaseHistoryDetailPage() {
   }, [analysisId]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="rp-app space-y-6">
+      <div className="rp-page-header flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-2">
           <Link href="/history/leases" className="text-sm font-medium text-brand-green">
             ← Back to lease history
           </Link>
-          <h1 className="font-sora text-3xl font-bold">
-            {item?.file_name || 'Saved lease analysis'}
+          <h1 className="font-sora text-3xl font-semibold">
+            {item?.file_name || 'Saved lease review'}
           </h1>
           {item && (
-            <p className="text-sm text-white/55">Saved {formatHistoryDate(item.created_at)}</p>
+            <p className="text-sm text-brand-muted">Saved {formatHistoryDate(item.created_at)}</p>
           )}
         </div>
-        <Link href="/lease-analyzer">
-          <Button>Analyze another lease</Button>
-        </Link>
+        <Link href="/lease-analyzer" className={buttonClasses()}>Review another lease</Link>
       </div>
 
-      {loading && <p className="text-sm text-white/50">Loading lease analysis...</p>}
+      {loading && <div aria-label="Loading saved lease analysis"><SkeletonCard /></div>}
 
       {error && (
-        <Card className="border-amber-400/20 bg-amber-400/5 text-amber-100">
-          <p className="font-medium">Couldn&apos;t load this saved lease analysis.</p>
-          <p className="mt-1 text-sm text-amber-100/70">{error}</p>
-        </Card>
+        <StatusPanel title="Could not load this saved lease analysis" tone="error">{error}</StatusPanel>
       )}
 
       {item && (
         <>
-          <Card className="flex flex-col gap-3 border-white/10 bg-white/[0.04] lg:flex-row lg:items-center lg:justify-between">
+          <Card className="flex flex-col gap-3 border-brand-line bg-brand-on-brand lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand-green/70">
+              <p className="text-sm font-medium text-brand-ink">
                 Saved result
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-white/65">
-                This is the stored analysis snapshot for your lease, so you can revisit the score,
-                risks, and negotiation points without uploading the file again.
+              <p className="mt-2 text-sm leading-relaxed text-brand-muted">
+                This saved snapshot includes the score, risks, and negotiation points. New reviews do not save the lease text;
+                upload the PDF again for document Q&A.
               </p>
             </div>
-            {item.result.extracted_text && (
-              <div className="rounded-2xl border border-brand-green/20 bg-brand-green/10 px-4 py-3 text-sm text-brand-green">
-                Full lease text was saved with this result for future reuse.
-              </div>
-            )}
           </Card>
 
           <LeaseResultCard result={item.result} />

@@ -138,6 +138,8 @@ export interface LeaseAnalysisResult {
   negotiation_tips: string[];
   tenant_friendly_score: number;
   extracted_text?: string;
+  total_pages?: number;
+  processed_pages?: number[];
 }
 
 export interface ProactiveQAItem {

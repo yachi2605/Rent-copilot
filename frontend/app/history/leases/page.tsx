@@ -6,11 +6,13 @@ import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 import { getLeaseHistory } from '@/lib/api';
 import { SavedLeaseAnalysis } from '@/types';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { formatHistoryDate, leaseScoreLabel, leaseScoreTone, truncateText } from '@/lib/history';
 import { getRecentLeases, type RecentLeaseResult } from '@/lib/recent-results';
 import { Clock } from 'lucide-react';
+import { StatusPanel } from '@/components/ui/status-panel';
+import { SkeletonCard } from '@/components/ui/skeleton';
 
 export default function LeaseHistoryPage() {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
@@ -46,27 +48,23 @@ export default function LeaseHistoryPage() {
   const items = isLoggedIn ? backendItems : localItems;
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-[28px] border border-brand-green/20 bg-gradient-to-br from-brand-green/12 via-white/5 to-transparent p-8">
+    <div className="rp-app space-y-6">
+      <section className="rp-page-header">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-green/70">
+            <p className="text-sm font-medium text-brand-muted">
               {isLoggedIn ? 'Saved analyses' : 'Recent on this device'}
             </p>
-            <h1 className="font-sora text-4xl font-bold">Lease history</h1>
-            <p className="text-sm leading-relaxed text-white/65">
+            <h1 className="font-sora text-4xl font-semibold">Lease history</h1>
+            <p className="text-sm leading-relaxed text-brand-muted">
               {isLoggedIn
-                ? 'Reopen saved analyses, review red flags, and pick up the negotiation context without re-uploading the same lease every time.'
-                : 'Your last 3 lease analyses from this device, kept for 7 days. Create an account to save them permanently.'}
+                ? 'Reopen saved lease scores, risk signals, and negotiation suggestions.'
+                : 'Brief details from your last three lease reviews on this device.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/lease-analyzer">
-              <Button>Analyze new lease</Button>
-            </Link>
-            <Link href="/history/scams">
-              <Button variant="secondary">Scam history</Button>
-            </Link>
+            <Link href="/lease-analyzer" className={buttonClasses()}>Review a lease</Link>
+            <Link href="/history/scams" className={buttonClasses('secondary', 'rp-action-secondary')}>Listing history</Link>
           </div>
         </div>
       </section>
@@ -74,43 +72,31 @@ export default function LeaseHistoryPage() {
       {/* Anonymous banner */}
       {isLoggedIn === false && (
         <div className="flex items-start gap-4 rounded-2xl border border-brand-green/20 bg-brand-green/5 p-5">
-          <Clock size={18} className="mt-0.5 shrink-0 text-brand-green" strokeWidth={1.75} />
+          <Clock size={18} className="mt-0.5 shrink-0 text-brand-muted" strokeWidth={1.75} />
           <div className="flex-1">
-            <p className="font-semibold text-white">These results expire in 7 days</p>
-            <p className="mt-1 text-sm text-white/60">
-              Create a free account to save lease analyses permanently and access them from any device.
+            <p className="font-semibold text-brand-ink">These results expire in 7 days</p>
+            <p className="mt-1 text-sm text-brand-muted">
+              Only brief details are kept on this device. Create an account to save future reviews across devices.
             </p>
-            <Link href="/signup?next=/history/leases" className="mt-3 inline-flex">
-              <Button className="h-9 text-sm">Save permanently</Button>
-            </Link>
+            <Link href="/signup?next=/history/leases" className={buttonClasses('primary', 'mt-3')}>Create an account</Link>
           </div>
         </div>
       )}
 
-      {loading && <p className="text-sm text-white/50">Loading...</p>}
+      {loading && <div className="grid gap-4 lg:grid-cols-2" aria-label="Loading lease history"><SkeletonCard /><SkeletonCard /></div>}
 
       {error && (
-        <Card className="border-amber-400/20 bg-amber-400/5 text-amber-100">
-          <p className="font-medium">Couldn&apos;t load your lease history.</p>
-          <p className="mt-1 text-sm text-amber-100/70">{error}</p>
-        </Card>
+        <StatusPanel title="Could not load lease history" tone="error">{error}</StatusPanel>
       )}
 
       {!loading && !error && items.length === 0 && (
-        <Card className="border-dashed bg-white/[0.03] p-10 text-center">
-          <p className="text-3xl">📄</p>
-          <p className="mt-3 font-medium text-white/85">No lease analyses yet.</p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-white/55">
+        <StatusPanel title="No lease analyses yet" className="text-center">
+          <p className="mx-auto max-w-md">
             {isLoggedIn
-              ? 'The first time you analyze a lease, it will show up here so you can revisit the score, red flags, and negotiation tips later.'
-              : 'Lease analyses you run will appear here for 7 days.'}
+              ? 'Review a lease to see its saved result here.'
+              : 'Review a lease to keep brief details here for seven days.'}
           </p>
-          <div className="mt-5">
-            <Link href="/lease-analyzer">
-              <Button>Upload your first lease</Button>
-            </Link>
-          </div>
-        </Card>
+        </StatusPanel>
       )}
 
       {/* Logged-in: backend items */}
@@ -118,24 +104,24 @@ export default function LeaseHistoryPage() {
         <div className="grid gap-4 lg:grid-cols-2">
           {backendItems.map((item) => (
             <Link key={item.id} href={`/history/leases/${item.id}`}>
-              <Card className="h-full space-y-4 border-white/10 transition hover:-translate-y-0.5 hover:border-brand-green/40 hover:bg-white/[0.07]">
+              <Card className="h-full space-y-4 transition-colors hover:border-brand-muted">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-white/40">
+                    <p className="text-xs text-brand-muted">
                       {formatHistoryDate(item.created_at)}
                     </p>
-                    <h2 className="mt-2 text-lg font-semibold text-white">{item.file_name}</h2>
+                    <h2 className="mt-2 text-lg font-semibold text-brand-ink">{item.file_name}</h2>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-brand-green">
+                    <div className="text-3xl font-semibold tabular-nums text-brand-ink">
                       {item.result.tenant_friendly_score}/10
                     </div>
-                    <Badge tone={leaseScoreTone(item.result.tenant_friendly_score)}>
-                      {leaseScoreLabel(item.result.tenant_friendly_score)}
+                    <Badge tone={leaseScoreTone(item.result.tenant_friendly_score, item.result)}>
+                      {leaseScoreLabel(item.result.tenant_friendly_score, item.result)}
                     </Badge>
                   </div>
                 </div>
-                <p className="text-sm leading-relaxed text-white/65">
+                <p className="text-sm leading-relaxed text-brand-muted">
                   {truncateText(item.result.summary, 180)}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -156,27 +142,26 @@ export default function LeaseHistoryPage() {
       {isLoggedIn === false && !loading && localItems.length > 0 && (
         <div className="grid gap-4 lg:grid-cols-2">
           {localItems.map((item) => {
-            const tone = item.score >= 7 ? 'green' : item.score >= 4 ? 'amber' : 'red';
             return (
-              <Card key={item.id} className="h-full space-y-4 border-white/10">
+              <Card key={item.id} className="h-full space-y-4 border-brand-line">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-white/40">
+                    <p className="text-xs text-brand-muted">
                       {new Date(item.saved_at).toLocaleDateString()}
                     </p>
-                    <h2 className="mt-2 text-lg font-semibold text-white">{item.file_name}</h2>
+                    <h2 className="mt-2 text-lg font-semibold text-brand-ink">{item.file_name}</h2>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-brand-green">{item.score}/10</div>
-                    <Badge tone={tone}>{item.score_label}</Badge>
+                    <div className="text-3xl font-semibold tabular-nums text-brand-ink">{item.score}/10</div>
+                    <Badge tone="neutral">Coverage not saved</Badge>
                   </div>
                 </div>
-                <p className="text-sm leading-relaxed text-white/65">{truncateText(item.summary, 180)}</p>
+                <p className="text-sm leading-relaxed text-brand-muted">{truncateText(item.summary, 180)}</p>
                 <div className="flex flex-wrap gap-2">
                   <Badge>{item.flag_count} flag{item.flag_count === 1 ? '' : 's'}</Badge>
                 </div>
-                <p className="text-xs text-white/30">
-                  Sign in to reopen the full analysis and save it permanently.
+                <p className="text-xs text-brand-muted">
+                  Sign in to save future analysis snapshots across devices.
                 </p>
               </Card>
             );

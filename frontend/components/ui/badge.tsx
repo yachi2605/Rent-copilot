@@ -16,10 +16,11 @@ export const Badge = ({ className, tone = 'neutral', ...props }: BadgeProps) => 
   return (
     <span
       className={cn(
-        'inline-flex min-h-8 shrink-0 items-center rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase leading-none tracking-[0.16em] whitespace-nowrap',
+        'rp-badge inline-flex min-h-8 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold leading-none whitespace-nowrap',
         tones[tone],
         className
       )}
+      data-tone={tone}
       {...props}
     />
   );
